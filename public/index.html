@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GramSheba (গ্রামসেবা) — 3-in-1 Feature-Phone USSD Super-App · AppQuest 2.0</title>
+<style>
+  :root {
+    --bg: #0b1220; --surface: #111b2e; --card: #162238; --border: #263654;
+    --text: #f1f5f9; --muted: #94a3b8; --accent: #10b981; --orange: #f97316;
+    --blue: #38bdf8; --danger: #ef4444; --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: linear-gradient(135deg, #0d211d 0%, #111b2e 55%, #1e1b4b 100%); border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #10b981, #059669); display: grid; place-items: center; font-weight: 800; font-size: 20px; color: #fff; }
+  .brand h1 { font-size: 20px; font-weight: 800; }
+  .brand p { font-size: 12px; color: var(--muted); }
+  .pill { font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: rgba(16,185,129,.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,.35); }
+  .pill.sim { background: rgba(249,115,22,.15); color: #fdba74; border-color: rgba(249,115,22,.4); }
+  nav { display: flex; gap: 8px; padding: 14px 24px 0; max-width: 1280px; margin: 0 auto; flex-wrap: wrap; }
+  .tab { background: var(--surface); color: var(--muted); border: 1px solid var(--border); padding: 9px 15px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13.5px; }
+  .tab.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
+  main { max-width: 1280px; margin: 0 auto; padding: 18px 24px 48px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+  .stat .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .stat .v { font-size: 24px; font-weight: 800; margin-top: 3px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-sim { display: grid; grid-template-columns: 360px 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .grid2, .grid-sim { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .card h2 { font-size: 15.5px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 8px 9px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(249,115,22,.18); color: #fdba74; font-weight: 600; }
+  .badge.ok { background: rgba(16,185,129,.18); color: #6ee7b7; }
+  .badge.blue { background: rgba(56,189,248,.18); color: #7dd3fc; }
+  input, select, button { font: inherit; }
+  input, select { width: 100%; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+  button.btn { background: var(--accent); color: #052e16; border: none; padding: 8px 15px; border-radius: 9px; font-weight: 700; cursor: pointer; }
+  button.btn.org { background: var(--orange); color: #fff; }
+  button.btn.sec { background: var(--surface); border: 1px solid var(--border); color: var(--text); font-weight: 600; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .mt { margin-top: 10px; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .msg { padding: 9px 12px; border-radius: 9px; font-size: 13px; margin-top: 10px; background: rgba(56,189,248,.12); border: 1px solid rgba(56,189,248,.3); }
+  .msg.ok { background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.35); color: #6ee7b7; }
+  .msg.err { background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.35); color: #fca5a5; }
+
+  .phone { background: #0f172a; border: 3px solid #334155; border-radius: 26px; padding: 16px; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+  .phone-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 9px; }
+  .screen { background: #1e293b; border: 2px solid #475569; border-radius: 12px; padding: 13px; min-height: 220px; font-family: ui-monospace, monospace; font-size: 13px; white-space: pre-wrap; color: #e2e8f0; overflow-y: auto; max-height: 290px; }
+  .sms-list { display: flex; flex-direction: column; gap: 8px; max-height: 270px; overflow-y: auto; }
+  .sms-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 13px; }
+  .sms-item .meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .log-list { font-family: ui-monospace, monospace; font-size: 12px; max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .log-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; display: flex; gap: 8px; align-items: baseline; }
+  .dir-out { color: #38bdf8; font-weight: 700; }
+  .dir-in { color: #10b981; font-weight: 700; }
+  .pack { border: 1px solid var(--border); background: var(--surface); border-radius: 11px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 9px; }
+  label.check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--muted); cursor: pointer; }
+  label.check input { width: auto; margin-top: 3px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">গ্রা</div>
+    <div>
+      <h1>GramSheba <span style="color:#6ee7b7">গ্রামসেবা</span></h1>
+      <p>3-in-1 Feature-Phone USSD Super-App: Mistri · Harano/Pawa · Krishi Sheba · Powered by Applink</p>
+    </div>
+  </div>
+  <div class="row">
+    <span id="modePill" class="pill">Loading…</span>
+    <span id="ussdPill" class="pill" style="background:rgba(56,189,248,.15);color:#7dd3fc;border-color:rgba(56,189,248,.35)">Dial *213*8#</span>
+  </div>
+</header>
+
+<nav>
+  <button class="tab active" data-tab="sim">📱 One-Dial Phone Simulator</button>
+  <button class="tab" data-tab="labor">🔧 1. Mistri Sheba</button>
+  <button class="tab" data-tab="lf">🔍 2. Harano/Pawa</button>
+  <button class="tab" data-tab="agri">🌾 3. Krishi Sheba</button>
+  <button class="tab" data-tab="pay">💳 Pro (OTP) &amp; Store (CaaS)</button>
+</nav>
+
+<main>
+  <div class="stats" id="statsBar"></div>
+
+  <!-- TAB 0: PHONE SIMULATOR -->
+  <section id="tab-sim" class="panel active">
+    <div class="grid-sim">
+      <div class="phone">
+        <div class="phone-top"><span>Banglalink 4G</span><span id="simSubBadge">Free</span></div>
+        <div class="row" style="margin-bottom:9px">
+          <input id="simPhone" value="01911223344" placeholder="019XXXXXXXX" />
+          <button class="btn org" onclick="dialUssd()">Dial</button>
+        </div>
+        <div id="ussdScreen" class="screen">Press "Dial" to open *213*8# GramSheba Super-App:
+1. Mistri Khujun / Nibondhon
+2. Harano/Pawa (NID/Paper)
+3. Krishi (Bazardor, Abhawa, Tractor)
+4. GramSheba Pro (2 Tk/day)</div>
+        <form class="row mt" onsubmit="sendUssdReply(event)">
+          <input id="ussdInput" placeholder="Reply (1, 2, 3, 4…)" autocomplete="off" />
+          <button class="btn" type="submit">Send</button>
+        </form>
+        <div class="row mt" style="flex-wrap:wrap">
+          <button class="btn sec" style="font-size:11.5px;padding:5px 9px" onclick="quickPhone('01911223344')">Customer / Finder</button>
+          <button class="btn sec" style="font-size:11.5px;padding:5px 9px" onclick="quickPhone('01911000101')">Mistri Kamal</button>
+          <button class="btn sec" style="font-size:11.5px;padding:5px 9px" onclick="quickPhone('01922000201')">NID Owner</button>
+          <button class="btn sec" style="font-size:11.5px;padding:5px 9px" onclick="quickPhone('01933000301')">Tractor Owner</button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <h2>💬 SMS Inbox &amp; MO SMS <span class="muted">Try: FOUND NID 4821 Mirpur · PRICE Bogura · AVAIL</span></h2>
+          <form class="row" onsubmit="sendMoSms(event)" style="margin-bottom:10px">
+            <input id="smsInput" placeholder="Type MO SMS (e.g. FOUND NID 4821 Mirpur, PRICE Bogura)" />
+            <button class="btn org" type="submit">Send SMS</button>
+          </form>
+          <div id="smsInbox" class="sms-list"><p class="muted">No SMS yet for this number.</p></div>
+        </div>
+
+        <div class="card">
+          <h2>🔌 Live Applink API Inspector <span class="badge blue">All 5 APIs</span></h2>
+          <div id="apiLog" class="log-list"><p class="muted">Dial *213*8# or trigger any feature to see live API calls.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 1: FEATURE 1 - LABOR -->
+  <section id="tab-labor" class="panel">
+    <div class="card">
+      <h2>🔧 Hyperlocal Labor Directory (Mistri Sheba) <span class="badge ok">SMS Lead Dispatch</span></h2>
+      <div class="row" style="margin-bottom:12px;flex-wrap:wrap">
+        <select id="laborSkill" style="max-width:180px" onchange="loadLabor()"><option value="">All Skills</option></select>
+        <select id="laborArea" style="max-width:180px" onchange="loadLabor()"><option value="">All Areas</option></select>
+        <input id="laborCustPhone" value="01911223344" placeholder="Your mobile for booking SMS" style="max-width:220px" />
+      </div>
+      <table>
+        <thead><tr><th>Worker</th><th>Skill</th><th>Area</th><th>Rate/Day</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="laborBody"></tbody>
+      </table>
+      <div id="laborMsg"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: FEATURE 2 - LOST & FOUND -->
+  <section id="tab-lf" class="panel">
+    <div class="grid2">
+      <div class="card">
+        <h2>🔍 Report Lost or Found Item <span class="badge ok">Auto-Match + Dual SMS</span></h2>
+        <p class="muted">Tip: An open LOST NID (<b>4821</b>, Mirpur) is pre-seeded. Report <b>FOUND NID 4821</b> to watch instant matching!</p>
+        <div class="row mt">
+          <select id="lfKind"><option value="found">FOUND (Peyechhi)</option><option value="lost">LOST (Hariyechhi)</option></select>
+          <select id="lfType"><option>NID</option><option>Certificate</option><option>Wallet</option></select>
+        </div>
+        <div class="row mt">
+          <input id="lfDigits" placeholder="Last 4 digits (e.g. 4821)" maxlength="4" />
+          <input id="lfArea" value="Mirpur" placeholder="Area" />
+        </div>
+        <div class="row mt">
+          <input id="lfPhone" value="01911223344" placeholder="Your mobile (019XXXXXXXX)" />
+          <button class="btn" onclick="submitLF()">Submit</button>
+        </div>
+        <div id="lfMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2>📋 Live Registry &amp; Matches</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Type</th><th>Item</th><th>Last 4</th><th>Area</th><th>Status</th></tr></thead>
+          <tbody id="lfBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: FEATURE 3 - AGRI -->
+  <section id="tab-agri" class="panel">
+    <div class="grid2">
+      <div class="card">
+        <h2>🌾 Today's Market Price &amp; 3-Day Weather</h2>
+        <table>
+          <thead><tr><th>District</th><th>Rice</th><th>Potato</th><th>Onion</th><th>3-Day Weather</th></tr></thead>
+          <tbody id="marketBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>🚜 Agri-Machinery Sharing (Tractor / Harvester / Pump)</h2>
+        <div class="row" style="margin-bottom:10px">
+          <input id="agriFarmerPhone" value="01911223344" placeholder="Farmer mobile for booking SMS" />
+        </div>
+        <table>
+          <thead><tr><th>Machine</th><th>Owner</th><th>Area</th><th>Rate/Hr</th><th>Action</th></tr></thead>
+          <tbody id="machineryBody"></tbody>
+        </table>
+        <div id="agriMsg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: OTP & CAAS -->
+  <section id="tab-pay" class="panel">
+    <div class="grid2">
+      <div class="card">
+        <h2>🔐 Activate GramSheba Pro (Applink OTP API)</h2>
+        <p class="muted">Verified Mistri top listing + daily morning Farmer Price &amp; Rain Alert SMS. BDT 2.00/day via Banglalink.</p>
+        <div class="row mt">
+          <input id="otpPhone" value="01911223344" placeholder="019XXXXXXXX" />
+          <select id="otpArea"><option>Bogura</option><option>Dhaka</option><option>Rajshahi</option><option>Sylhet</option><option>Rangpur</option></select>
+        </div>
+        <label class="check mt"><input type="checkbox" id="otpConsent" /> I agree to subscribe to GramSheba Pro at BDT 2.00/day via Banglalink.</label>
+        <div class="row mt"><button class="btn" onclick="requestWebOtp()">1. Send OTP</button></div>
+        <div id="otpStep2" style="display:none" class="mt">
+          <p class="muted">Check the SMS Inbox in the Phone Simulator tab for the 6-digit OTP.</p>
+          <div class="row mt"><input id="otpCode" placeholder="6-digit OTP" /><button class="btn org" onclick="verifyWebOtp()">2. Verify &amp; Activate</button></div>
+        </div>
+        <div id="otpMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2>⚡ Priority Services (Applink CaaS 2-Step Charging)</h2>
+        <p class="muted" style="margin-bottom:10px">Step 1: <code>/caas/direct/debit</code> (P1003 OTP) → Step 2: <code>/caas/otp/verify</code> → Notification Settlement.</p>
+        <input id="caasPhone" value="01911223344" placeholder="019XXXXXXXX" style="margin-bottom:9px" />
+        <label class="check" style="margin-bottom:10px"><input type="checkbox" id="caasConsent" /> I consent to a one-time BDT charge from my Banglalink balance.</label>
+        <div id="packsList"></div>
+        <div id="caasStep2" style="display:none" class="mt">
+          <p class="muted">Payment OTP sent (<b>P1003</b> — nothing charged yet). Check Phone Simulator SMS Inbox:</p>
+          <div class="row mt"><input id="caasOtp" placeholder="Payment OTP" /><button class="btn org" onclick="confirmCaas()">Confirm Charge</button></div>
+        </div>
+        <div id="caasMsg"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let otpSessionToken = null;
+let pendingExternalTrxId = null;
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    refreshAll();
+  };
+});
+
+async function api(path, opts = {}) {
+  const res = await fetch('/api' + path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+const showMsg = (id, html, cls = '') => { document.getElementById(id).innerHTML = `<div class="msg ${cls}">${html}</div>`; };
+
+function quickPhone(n) {
+  ['simPhone','otpPhone','caasPhone','laborCustPhone','lfPhone','agriFarmerPhone'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = n;
+  });
+  refreshSim();
+}
+
+async function dialUssd() {
+  const msisdn = document.getElementById('simPhone').value.trim();
+  const d = await api('/sim/ussd', { method: 'POST', body: JSON.stringify({ msisdn, input: '*213*8#', init: true }) });
+  renderUssd(d.ussd);
+  refreshSim();
+}
+
+async function sendUssdReply(e) {
+  e.preventDefault();
+  const msisdn = document.getElementById('simPhone').value.trim();
+  const el = document.getElementById('ussdInput');
+  const input = el.value.trim(); if (!input) return; el.value = '';
+  const d = await api('/sim/ussd', { method: 'POST', body: JSON.stringify({ msisdn, input, init: false }) });
+  renderUssd(d.ussd);
+  refreshAll();
+}
+
+async function sendMoSms(e) {
+  e.preventDefault();
+  const msisdn = document.getElementById('simPhone').value.trim();
+  const el = document.getElementById('smsInput');
+  const message = el.value.trim(); if (!message) return; el.value = '';
+  await api('/sim/sms', { method: 'POST', body: JSON.stringify({ msisdn, message }) });
+  refreshAll();
+}
+
+function renderUssd(u) {
+  if (!u) return;
+  document.getElementById('ussdScreen').textContent = u.message + (u.open ? '\n\n[Session open — reply below]' : '\n\n[Session ended — press Dial]');
+}
+
+async function refreshSim() {
+  try {
+    const msisdn = document.getElementById('simPhone').value.trim();
+    const s = await api('/sim/state?tel=' + encodeURIComponent(msisdn));
+    if (s.ussd) renderUssd(s.ussd);
+    document.getElementById('simSubBadge').textContent = s.subscribed ? '⭐ Pro' : 'Free';
+    document.getElementById('smsInbox').innerHTML = s.inbox.length
+      ? s.inbox.map(m => `<div class="sms-item"><div class="meta"><b>${m.from}</b><span>${m.at.slice(11,19)}</span></div><div>${m.message}</div></div>`).join('')
+      : '<p class="muted">No SMS yet for this number.</p>';
+    document.getElementById('apiLog').innerHTML = s.apiLog.length
+      ? s.apiLog.map(l => `<div class="log-item"><span class="${l.dir==='OUT'?'dir-out':'dir-in'}">${l.dir}</span><code>${l.endpoint}</code><span class="badge ${l.statusCode==='S1000'?'ok':''}">${l.statusCode}</span><span class="muted">${l.summary}</span></div>`).join('')
+      : '<p class="muted">No API calls yet.</p>';
+  } catch {}
+}
+
+async function loadStats() {
+  const h = await api('/health');
+  const pill = document.getElementById('modePill');
+  pill.textContent = h.mode === 'simulator' ? '🧪 Alternative Simulator Mode' : '🟢 Live Applink Mode';
+  if (h.mode === 'simulator') pill.classList.add('sim');
+  document.getElementById('ussdPill').textContent = 'Dial ' + h.ussdCode;
+  const s = h.stats;
+  document.getElementById('statsBar').innerHTML = [
+    ['Mistri Workers', s.workers], ['Labor Bookings', s.laborBookings],
+    ['Lost/Found Reports', s.lostFoundReports], ['Auto Matches', s.lostFoundMatches],
+    ['Agri Machines', s.machinery], ['Pro Subscribers', s.proSubscribers],
+  ].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+}
+
+let laborFiltersLoaded = false;
+async function loadLabor() {
+  const skill = document.getElementById('laborSkill').value;
+  const area = document.getElementById('laborArea').value;
+  const d = await api(`/labor?skill=${encodeURIComponent(skill)}&area=${encodeURIComponent(area)}`);
+  if (!laborFiltersLoaded) {
+    laborFiltersLoaded = true;
+    document.getElementById('laborSkill').innerHTML = '<option value="">All Skills</option>' + d.skills.map(x => `<option>${x}</option>`).join('');
+    document.getElementById('laborArea').innerHTML = '<option value="">All Areas</option>' + d.areas.map(x => `<option>${x}</option>`).join('');
+  }
+  document.getElementById('laborBody').innerHTML = d.workers.map(w =>
+    `<tr><td><b>${w.name}</b> ${w.verified?'<span class="badge ok">PRO</span>':''}</td><td>${w.skill}</td><td>${w.area}</td><td>Tk ${w.rate}</td><td>${w.available?'Available':'Busy'}</td><td><button class="btn" style="padding:5px 10px;font-size:12px" onclick="bookLabor('${w.id}')">Book</button></td></tr>`
+  ).join('') || '<tr><td colspan="6" class="muted">No workers found.</td></tr>';
+}
+
+async function bookLabor(workerId) {
+  try {
+    const customerMsisdn = document.getElementById('laborCustPhone').value.trim();
+    const out = await api('/labor/book', { method: 'POST', body: JSON.stringify({ customerMsisdn, workerId }) });
+    showMsg('laborMsg', `Booked <b>${out.workerName}</b> (#${out.bookingId})! SMS sent to both customer &amp; worker.`, 'ok');
+    refreshAll();
+  } catch (e) { showMsg('laborMsg', e.message, 'err'); }
+}
+
+async function loadLF() {
+  const d = await api('/lostfound');
+  document.getElementById('lfBody').innerHTML = d.entries.map(e =>
+    `<tr><td><code>${e.id}</code></td><td><span class="badge ${e.kind==='found'?'ok':''}">${e.kind.toUpperCase()}</span></td><td>${e.itemType}</td><td><b>${e.last4}</b></td><td>${e.area}</td><td><span class="badge ${e.status==='MATCHED'?'blue':''}">${e.status}</span></td></tr>`
+  ).join('');
+}
+
+async function submitLF() {
+  try {
+    const out = await api('/lostfound', { method: 'POST', body: JSON.stringify({
+      kind: document.getElementById('lfKind').value,
+      itemType: document.getElementById('lfType').value,
+      last4: document.getElementById('lfDigits').value.trim(),
+      area: document.getElementById('lfArea').value.trim(),
+      msisdn: document.getElementById('lfPhone').value.trim(),
+    }) });
+    showMsg('lfMsg', out.matched ? `🎉 MATCH FOUND (#${out.matchId})! SMS alerts sent to BOTH owner &amp; finder!` : `Logged (#${out.entryId}). You will receive an SMS when matched.`, 'ok');
+    refreshAll();
+  } catch (e) { showMsg('lfMsg', e.message, 'err'); }
+}
+
+async function loadAgri() {
+  const d = await api('/agri');
+  document.getElementById('marketBody').innerHTML = Object.entries(d.market).map(([area, m]) =>
+    `<tr><td><b>${area}</b></td><td>${m.rice} Tk</td><td>${m.potato} Tk</td><td>${m.onion} Tk</td><td class="muted">${m.weather}</td></tr>`
+  ).join('');
+  document.getElementById('machineryBody').innerHTML = d.machinery.map(m =>
+    `<tr><td><b>${m.type}</b></td><td>${m.ownerName}</td><td>${m.area}</td><td>Tk ${m.ratePerHour}/hr</td><td><button class="btn" style="padding:5px 10px;font-size:12px" onclick="bookMachine('${m.id}')">Book</button></td></tr>`
+  ).join('');
+}
+
+async function bookMachine(machineId) {
+  try {
+    const farmerMsisdn = document.getElementById('agriFarmerPhone').value.trim();
+    const out = await api('/agri/book', { method: 'POST', body: JSON.stringify({ farmerMsisdn, machineId }) });
+    showMsg('agriMsg', `Booked <b>${out.type}</b> (${out.ownerName}, #${out.bookingId})! SMS sent to both farmer &amp; owner.`, 'ok');
+    refreshAll();
+  } catch (e) { showMsg('agriMsg', e.message, 'err'); }
+}
+
+async function loadProducts() {
+  const d = await api('/products');
+  document.getElementById('packsList').innerHTML = d.packs.map(p =>
+    `<div class="pack"><div><span class="badge blue">${p.service}</span> <b>${p.name}</b><div class="muted">${p.description}</div></div><button class="btn org" onclick="startCaas('${p.id}')">BDT ${p.amount}</button></div>`
+  ).join('');
+}
+
+async function requestWebOtp() {
+  try {
+    const out = await api('/otp/start', { method: 'POST', body: JSON.stringify({
+      msisdn: document.getElementById('otpPhone').value.trim(),
+      farmerArea: document.getElementById('otpArea').value,
+      consent: document.getElementById('otpConsent').checked,
+    }) });
+    otpSessionToken = out.sessionToken;
+    document.getElementById('otpStep2').style.display = 'block';
+    showMsg('otpMsg', 'OTP sent via Applink /otp/request! Check Phone Simulator SMS Inbox.', 'ok');
+    refreshSim();
+  } catch (e) { showMsg('otpMsg', e.message, 'err'); }
+}
+
+async function verifyWebOtp() {
+  try {
+    const out = await api('/otp/verify', { method: 'POST', body: JSON.stringify({ sessionToken: otpSessionToken, otp: document.getElementById('otpCode').value.trim() }) });
+    showMsg('otpMsg', `GramSheba Pro Activated! Status: <b>${out.subscriptionStatus}</b>.`, 'ok');
+    refreshAll();
+  } catch (e) { showMsg('otpMsg', e.message, 'err'); }
+}
+
+async function startCaas(productId) {
+  try {
+    const out = await api('/store/start', { method: 'POST', body: JSON.stringify({
+      msisdn: document.getElementById('caasPhone').value.trim(),
+      productId,
+      consent: document.getElementById('caasConsent').checked,
+    }) });
+    pendingExternalTrxId = out.externalTrxId;
+    document.getElementById('caasStep2').style.display = 'block';
+    showMsg('caasMsg', `Step 1 complete (${out.statusCode}): Payment OTP sent for ${out.productName} (BDT ${out.amount}). Nothing charged yet.`);
+    refreshSim();
+  } catch (e) { showMsg('caasMsg', e.message, 'err'); }
+}
+
+async function confirmCaas() {
+  try {
+    const out = await api('/store/confirm', { method: 'POST', body: JSON.stringify({ externalTrxId: pendingExternalTrxId, otp: document.getElementById('caasOtp').value.trim() }) });
+    showMsg('caasMsg', `Step 2 verified (${out.statusCode}). Settling via charging notification…`);
+    setTimeout(async () => {
+      const ch = await api('/store/charge/' + pendingExternalTrxId);
+      showMsg('caasMsg', `Ledger: <b>${ch.state}</b> · Paid: BDT ${ch.paidAmount || ch.amount} · Fulfilled: ${ch.fulfilled ? 'Yes ✅' : 'Pending'}`, ch.fulfilled ? 'ok' : '');
+      refreshAll();
+    }, 220);
+  } catch (e) { showMsg('caasMsg', e.message, 'err'); }
+}
+
+function refreshAll() {
+  loadStats(); refreshSim(); loadLabor(); loadLF(); loadAgri();
+}
+loadProducts();
+refreshAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "gramsheba",
+  "version": "1.0.0",
+  "description": "GramSheba (গ্রামসেবা) — 3-in-1 Feature-Phone USSD Super-App (Labor Directory, Lost & Found Registry, Farmer Price & Agri-Machinery Sharing) on Applink (Banglalink). AppQuest 2.0.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "mock": "node mock/banglalink-simulator.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "license": "MIT"
+}
