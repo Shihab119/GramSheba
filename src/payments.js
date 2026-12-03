@@ -177,6 +177,7 @@ export async function verifyWebOtp({ sessionToken, otp }) {
   otpSessions.delete(sessionToken);
 
   const subscriberId = res.subscriberId || s.tel;
+  if (subscriberId !== s.tel) { store.data.maskedIds[s.tel] = subscriberId; store.save(); }
   recordConsent(subscriberId, "web-otp", s.consentText || "Web OTP GramSheba Pro", s.farmerArea);
   if (res.subscriptionStatus) mirrorSubscription(subscriberId, res.subscriptionStatus, "daily");
   return { subscriptionStatus: res.subscriptionStatus, subscriberId: applink.maskAddress(subscriberId) };

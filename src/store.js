@@ -20,7 +20,8 @@ const empty = () => ({
   machineryBookings: [],// [{ id, farmerTel, machineId, ownerTel, type, area, at }]
 
   // Shared Applink state
-  subscriptions: {},    // tel -> { status, frequency, updatedAt, consent, farmerArea }
+  subscriptions: {},
+  maskedIds: {},    // tel -> { status, frequency, updatedAt, consent, farmerArea }
   charges: {},          // externalTrxId -> CaaS ledger row
   ussdSessions: {},     // sessionId -> { tel, state, data, updatedAt }
   seen: {},             // callback dedupe keys

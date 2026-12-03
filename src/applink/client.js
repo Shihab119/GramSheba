@@ -5,6 +5,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { config, requireEndpoint } from "../config.js";
+import { store } from "../store.js";
 import { log } from "../log.js";
 
 const TIMEOUT_MS = 15_000;
@@ -99,8 +100,10 @@ async function withRetry(fn, attempts = 3) {
   throw last;
 }
 
+function resolveSubscriberAddress(m){const t=toTelAddress(m);return store.data.maskedIds?.[t]||t;}
+
 export function sendSms(to, message, options = {}) {
-  const recipients = (Array.isArray(to) ? to : [to]).map(toTelAddress);
+  const recipients = (Array.isArray(to) ? to : [to]).map(resolveSubscriberAddress);
   if (recipients.includes("tel:all")) throw new Error("[applink] tel:all broadcast blocked here.");
   return withRetry(() =>
     post("sms-send", requireEndpoint("smsSend"), {
@@ -127,14 +130,14 @@ export function sendUssd({ sessionId, destinationAddress, message, operation }) 
 
 export function register(subscriberId) {
   return post("subscription-register", requireEndpoint("subscriptionSend"), {
-    subscriberId: toTelAddress(subscriberId),
+    subscriberId: resolveSubscriberAddress(subscriberId),
     action: "1",
   });
 }
 
 export function unregister(subscriberId) {
   return post("subscription-unregister", requireEndpoint("subscriptionSend"), {
-    subscriberId: toTelAddress(subscriberId),
+    subscriberId: resolveSubscriberAddress(subscriberId),
     action: "0",
   });
 }
@@ -146,7 +149,7 @@ export async function queryBase() {
 
 export function requestOtp({ subscriberId, metaData }) {
   return post("otp-request", requireEndpoint("otpRequest"), {
-    subscriberId: toTelAddress(subscriberId),
+    subscriberId: resolveSubscriberAddress(subscriberId),
     ...(metaData ? { applicationMetaData: metaData } : {}),
   });
 }
@@ -164,7 +167,7 @@ export function startCharge({ subscriberId, amount, externalTrxId }) {
       externalTrxId,
       amount: formatAmount(amount),
       paymentInstrumentName: "Mobile Account",
-      subscriberId: toTelAddress(subscriberId),
+      subscriberId: resolveSubscriberAddress(subscriberId),
       Currency: CURRENCY,
     },
     ["P1003"]
@@ -176,7 +179,7 @@ export function confirmCharge({ requestCorrelator, otp, subscriberId }) {
   return post("caas-otp-verify", requireEndpoint("caasOtpVerify"), {
     referenceNo: requestCorrelator,
     otp: String(otp),
-    sourceAddress: toTelAddress(subscriberId),
+    sourceAddress: resolveSubscriberAddress(subscriberId),
   });
 }
 
