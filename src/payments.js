@@ -153,10 +153,7 @@ const OTP_TTL_MS = 5 * 60 * 1000;
 
 export async function startWebOtp({ msisdn, farmerArea, consentText }) {
   const tel = applink.toTelAddress(msisdn);
-  const res = await applink.requestOtp({
-    subscriberId: tel,
-    metaData: { client: "WEBAPP", device: "Browser", os: "Web", appCode: "gramsheba" },
-  });
+  const res = await applink.requestOtp({ subscriberId: tel });
   const sessionToken = randomBytes(16).toString("hex");
   otpSessions.set(sessionToken, {
     tel,
