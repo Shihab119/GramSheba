@@ -149,7 +149,7 @@ export async function queryBase() {
 
 export function requestOtp({ subscriberId, metaData }) {
   return post("otp-request", requireEndpoint("otpRequest"), {
-    subscriberId: resolveSubscriberAddress(subscriberId),
+    subscriberId: toTelAddress(subscriberId),
     ...(metaData ? { applicationMetaData: metaData } : {}),
   });
 }
